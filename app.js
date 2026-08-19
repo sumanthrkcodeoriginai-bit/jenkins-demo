@@ -1,24 +1,24 @@
-const http = require('http');
+const express = require('express');
+const path = require('path');
 
-const hostname = '0.0.0.0';
-const port = 3000;
+const app = express();
+const PORT = process.env.PORT || 3000;
 
-const server = http.createServer((req, res) => {
-    res.writeHead(200, { 'Content-Type': 'text/html' });
+// Serve static files (index.html, css, etc.) from this folder
+app.use(express.static(__dirname));
 
-    res.end(`
-        <html>
-            <head>
-                <title>Jenkins Demo App</title>
-            </head>
-            <body>
-                <h1>Jenkins Demo Application</h1>
-                <p>Application is running successfully!</p>
-            </body>
-        </html>
-    `);
+// Simple health check endpoint used by test.sh
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'ok', message: 'Jenkins demo app is running' });
 });
 
-server.listen(port, hostname, () => {
-    console.log(`App running at http://${hostname}:${port}`);
+// Root route
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
 });
+
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
+});
+
+module.exports = app;

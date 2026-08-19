@@ -1,11 +1,29 @@
 #!/bin/bash
+# =================================
+# Build & Test Script
+# =================================
+set -e
 
-echo "Running Jenkins test..."
+echo "Installing dependencies..."
+npm install
 
-if [ -f index.html ]; then
-    echo "TEST PASSED: index.html exists"
-    exit 0
+echo "Starting app in background..."
+node app.js &
+APP_PID=$!
+
+# Give the server a moment to start
+sleep 3
+
+echo "Checking health endpoint..."
+if curl -sf http://localhost:3000/health > /dev/null; then
+  echo "Health check passed."
+  RESULT=0
 else
-    echo "TEST FAILED: index.html does not exist"
-    exit 1
+  echo "Health check FAILED."
+  RESULT=1
 fi
+
+echo "Stopping app..."
+kill $APP_PID
+
+exit $RESULT
