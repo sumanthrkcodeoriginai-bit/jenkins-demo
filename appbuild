@@ -1,0 +1,21 @@
+#!/bin/bash
+
+echo "================================="
+echo "Starting application build..."
+echo "================================="
+
+echo "Checking Node.js..."
+node --version
+
+echo "Checking npm..."
+npm --version
+
+echo "Checking application file..."
+if [ -f app.js ]; then
+    echo "app.js found"
+else
+    echo "ERROR: app.js not found"
+    exit 1
+fi
+
+echo "Build completed successfully!"
